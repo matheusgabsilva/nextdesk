@@ -129,13 +129,13 @@ Future<void> initEnv(String appType) async {
   // Update the system theme.
   updateSystemWindowTheme();
   if (isDesktop &&
-      bind.mainGetLocalOption(key: kOptionNextDeskDefaultsApplied) != 'Y') {
+      bind.mainGetLocalOption(key: kOptionNextDeskDefaultsApplied) != '2') {
     if (!bind.mainIsOptionFixed(key: kOptionViewStyle)) {
       await bind.mainSetUserDefaultOption(
-          key: kOptionViewStyle, value: kRemoteViewStyleAdaptive);
+          key: kOptionViewStyle, value: kRemoteViewStyleOriginal);
     }
     await bind.mainSetLocalOption(
-        key: kOptionNextDeskDefaultsApplied, value: 'Y');
+        key: kOptionNextDeskDefaultsApplied, value: '2');
   }
 }
 

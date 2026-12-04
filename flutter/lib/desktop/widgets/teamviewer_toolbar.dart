@@ -164,7 +164,19 @@ class _TeamViewerToolbarState extends State<TeamViewerToolbar> {
       isDefaultConn &&
       !ffiModel.viewOnly &&
       ffiModel.keyboard &&
-      (pi.platform == kPeerPlatformLinux || pi.sasEnabled);
+      (pi.platform == kPeerPlatformWindows ||
+          pi.platform == kPeerPlatformLinux ||
+          pi.sasEnabled);
+
+  void _triggerCtrlAltDel() {
+    if (pi.platform == kPeerPlatformWindows &&
+        !pi.sasEnabled &&
+        ffi.elevationModel.showRequestMenu) {
+      showRequestElevationDialog(ffi.sessionId, ffi.dialogManager);
+      return;
+    }
+    bind.sessionCtrlAltDel(sessionId: ffi.sessionId);
+  }
 
   bool get _canLockRemote =>
       isDefaultConn && !ffiModel.viewOnly && ffiModel.keyboard;
@@ -420,7 +432,7 @@ class _TeamViewerToolbarState extends State<TeamViewerToolbar> {
     if (_canSendCtrlAltDel) {
       items.add(MenuButton(
         ffi: ffi,
-        onPressed: () => bind.sessionCtrlAltDel(sessionId: ffi.sessionId),
+        onPressed: _triggerCtrlAltDel,
         child: Text(translate('Insert Ctrl + Alt + Del')),
       ));
     }
@@ -817,10 +829,9 @@ class _TeamViewerToolbarState extends State<TeamViewerToolbar> {
 
       // Send Ctrl+Alt+Del
       if (_canSendCtrlAltDel) {
-        buttons.add(_TvQuickIconButton(
+        buttons.add(_TvCtrlAltDelButton(
           tooltip: translate('Insert Ctrl + Alt + Del'),
-          icon: Icons.admin_panel_settings_outlined,
-          onPressed: () => bind.sessionCtrlAltDel(sessionId: ffi.sessionId),
+          onPressed: _triggerCtrlAltDel,
         ));
       }
 
@@ -1099,6 +1110,62 @@ class TeamViewerCollapsedToolbarHandle extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+class _TvCtrlAltDelButton extends StatelessWidget {
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _TvCtrlAltDelButton({
+    Key? key,
+    required this.tooltip,
+    required this.onPressed,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final fgColor = Theme.of(context).iconTheme.color;
+    final borderColor =
+        _ToolbarTheme.dividerColor(context) ?? _ToolbarTheme.borderColor(context);
+
+    return Tooltip(
+      message: tooltip,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Material(
+          color: Theme.of(context).hoverColor.withOpacity(0.5),
+          borderRadius: BorderRadius.circular(4),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(4),
+            onTap: onPressed,
+            child: Container(
+              height: 26,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: borderColor, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.keyboard_alt_outlined, size: 15, color: fgColor),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Ctrl+Alt+Del',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: fgColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
