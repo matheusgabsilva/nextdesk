@@ -34,7 +34,6 @@ class _TeamViewerToolbarState extends State<TeamViewerToolbar> {
   @override
   void initState() {
     super.initState();
-    ffi.canvasModel.addListener(_onCanvasModelChanged);
     _piSetWorker = ever(ffi.ffiModel.pi.isSet, (bool ready) {
       if (ready) {
         _refreshQuickStates();
@@ -48,13 +47,8 @@ class _TeamViewerToolbarState extends State<TeamViewerToolbar> {
 
   @override
   void dispose() {
-    ffi.canvasModel.removeListener(_onCanvasModelChanged);
     _piSetWorker?.dispose();
     super.dispose();
-  }
-
-  void _onCanvasModelChanged() {
-    _refreshQuickStates();
   }
 
   Future<void> _refreshQuickStates() async {
