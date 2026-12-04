@@ -109,6 +109,8 @@ pub const OPTION_SHOW_VIRTUAL_MOUSE: &str = "show-virtual-mouse";
 // So `OPTION_SHOW_VIRTUAL_MOUSE` should also be set if `OPTION_SHOW_VIRTUAL_JOYSTICK` is set.
 pub const OPTION_SHOW_VIRTUAL_JOYSTICK: &str = "show-virtual-joystick";
 pub const OPTION_ENABLE_FLUTTER_HTTP_ON_RUST: &str = "enable-flutter-http-on-rust";
+pub const OPTION_ENABLE_DOCKED_REMOTE_TOOLBAR: &str = "enable-docked-remote-toolbar";
+pub const OPTION_NEXTDESK_DEFAULTS_APPLIED: &str = "nextdesk-defaults-applied";
 pub const OPTION_ALLOW_ASK_FOR_NOTE: &str = "allow-ask-for-note";
 
 // built-in options
@@ -287,6 +289,8 @@ pub const KEYS_LOCAL_SETTINGS: &[&str] = &[
     OPTION_SHOW_VIRTUAL_MOUSE,
     OPTION_SHOW_VIRTUAL_JOYSTICK,
     OPTION_ENABLE_FLUTTER_HTTP_ON_RUST,
+    OPTION_ENABLE_DOCKED_REMOTE_TOOLBAR,
+    OPTION_NEXTDESK_DEFAULTS_APPLIED,
     OPTION_ALLOW_ASK_FOR_NOTE,
 ];
 // DEFAULT_SETTINGS, OVERWRITE_SETTINGS

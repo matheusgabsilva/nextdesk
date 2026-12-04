@@ -833,5 +833,14 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Klaviatura rejimi"),
         ("Enable Unicode input", "Unicode girişini aktivləşdir"),
         ("unicode-input-tip", "KeePassXC Auto-Type kimi alətlərin göndərdiyi Unicode mətnini tutun. Giriş mənbəyi 1 tələb olunur."),
+        ("Actions", ""),
+        ("View", ""),
+        ("Communicate", ""),
+        ("Files & extras", ""),
+        ("End session", ""),
+        ("Expand toolbar", ""),
+        ("Keyboard and mouse", ""),
+        ("Docked remote toolbar (TeamViewer style)", ""),
+        ("Remote toolbar", ""),
     ].iter().cloned().collect();
 }

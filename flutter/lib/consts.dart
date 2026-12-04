@@ -162,6 +162,8 @@ const String kOptionRemoteMenubarEdge = "remote-menubar-edge";
 const String kOptionRemoteMenubarFraction = "remote-menubar-frac";
 const String kOptionAllowMultiEdgeToolbarDock =
     "allow-multi-edge-toolbar-dock";
+const String kOptionEnableDockedRemoteToolbar = "enable-docked-remote-toolbar";
+const String kOptionNextDeskDefaultsApplied = "nextdesk-defaults-applied";
 const String kOptionHideAbTagsPanel = "hideAbTagsPanel";
 const String kOptionAbTagsPanelWidth = "ab-tags-panel-width";
 const String kOptionAccessibleDevicesPanelWidth =

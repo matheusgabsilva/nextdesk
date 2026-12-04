@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/keyboard_shortcuts/display.dart';
+import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/utils/multi_window_manager.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +27,8 @@ import './popup_menu.dart';
 import './kb_layout_type_chooser.dart';
 import 'package:flutter_hbb/utils/scale.dart';
 import 'package:flutter_hbb/common/widgets/custom_scale_base.dart';
+
+part 'teamviewer_toolbar.dart';
 
 enum _ToolbarEdge { top, right, bottom, left }
 
@@ -251,7 +255,7 @@ class ToolbarState {
   bool _isInitializing = false;
 
   ToolbarState() {
-    _pin = RxBool(false);
+    _pin = RxBool(true);
     final s = bind.getLocalFlutterOption(k: kOptionRemoteMenubarState);
     if (s.isEmpty) {
       return;
@@ -1720,11 +1724,16 @@ class _DisplayMenu extends StatefulWidget {
   final FFI ffi;
   final ToolbarState state;
   final Function(bool) setFullscreen;
+  final Widget Function(
+      BuildContext context,
+      List<Widget> Function(VoidCallback refresh) childrenBuilder)?
+      customButtonBuilder;
   const _DisplayMenu(
       {required this.id,
       required this.ffi,
       required this.state,
-      required this.setFullscreen});
+      required this.setFullscreen,
+      this.customButtonBuilder});
 
   @override
   State<_DisplayMenu> createState() => _DisplayMenuState();
@@ -1762,11 +1771,11 @@ class _DisplayMenuState extends State<_DisplayMenu> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    menuChildrenGetter(_IconSubmenuButtonState state) {
+    List<Widget> buildChildren(VoidCallback refreshMenu) {
       final menuChildren = <Widget>[
         _screenAdjustor.adjustWindow(context),
         viewStyle(customPercent: _customPercent),
-        scrollStyle(state, colorScheme),
+        scrollStyle(refreshMenu, colorScheme),
         imageQuality(),
         codec(),
         if (ffi.connType == ConnType.defaultConn)
@@ -1817,13 +1826,17 @@ class _DisplayMenuState extends State<_DisplayMenu> {
       return menuChildren;
     }
 
+    if (widget.customButtonBuilder != null) {
+      return widget.customButtonBuilder!(context, buildChildren);
+    }
+
     return _IconSubmenuButton(
       tooltip: 'Display Settings',
       svg: "assets/display.svg",
       ffi: widget.ffi,
       color: _ToolbarTheme.blueColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
-      menuChildrenGetter: menuChildrenGetter,
+      menuChildrenGetter: (state) => buildChildren(() => state.setState(() {})),
     );
   }
 
@@ -1887,7 +1900,7 @@ class _DisplayMenuState extends State<_DisplayMenu> {
     });
   }
 
-  scrollStyle(_IconSubmenuButtonState state, ColorScheme colorScheme) {
+  scrollStyle(VoidCallback refreshMenu, ColorScheme colorScheme) {
     return futureBuilder(future: () async {
       final viewStyle =
           await bind.sessionGetViewStyle(sessionId: ffi.sessionId) ?? '';
@@ -1913,7 +1926,7 @@ class _DisplayMenuState extends State<_DisplayMenu> {
         await bind.sessionSetScrollStyle(
             sessionId: ffi.sessionId, value: value);
         widget.ffi.canvasModel.updateScrollStyle();
-        state.setState(() {});
+        refreshMenu();
       }
 
       onChangeEdgeScrollEdgeThickness(double? value) async {
@@ -1922,7 +1935,7 @@ class _DisplayMenuState extends State<_DisplayMenu> {
         await bind.sessionSetEdgeScrollEdgeThickness(
             sessionId: ffi.sessionId, value: newThickness);
         widget.ffi.canvasModel.updateEdgeScrollEdgeThickness(newThickness);
-        state.setState(() {});
+        refreshMenu();
       }
 
       return Obx(() => Column(children: [
@@ -2552,10 +2565,14 @@ class _ResolutionsMenuState extends State<_ResolutionsMenu> {
 class _KeyboardMenu extends StatelessWidget {
   final String id;
   final FFI ffi;
+  final Widget Function(
+      BuildContext context, List<Widget> Function() childrenBuilder)?
+      customButtonBuilder;
   _KeyboardMenu({
     Key? key,
     required this.id,
     required this.ffi,
+    this.customButtonBuilder,
   }) : super(key: key);
 
   PeerInfo get pi => ffi.ffiModel.pi;
@@ -2578,26 +2595,32 @@ class _KeyboardMenu extends StatelessWidget {
       return toggles;
     }
 
+    List<Widget> buildChildren() => [
+          keyboardMode(),
+          localKeyboardType(),
+          inputSource(),
+          Divider(),
+          viewMode(),
+          if ([kPeerPlatformWindows, kPeerPlatformMacOS, kPeerPlatformLinux]
+              .contains(pi.platform))
+            showMyCursor(),
+          Divider(),
+          ...toolbarToggles(),
+          ...mouseSpeed(),
+          ...mobileActions(),
+        ];
+
+    if (customButtonBuilder != null) {
+      return customButtonBuilder!(context, buildChildren);
+    }
+
     return _IconSubmenuButton(
         tooltip: 'Keyboard Settings',
         svg: "assets/keyboard_mouse.svg",
         ffi: ffi,
         color: _ToolbarTheme.blueColor,
         hoverColor: _ToolbarTheme.hoverBlueColor,
-        menuChildrenGetter: (_) => [
-              keyboardMode(),
-              localKeyboardType(),
-              inputSource(),
-              Divider(),
-              viewMode(),
-              if ([kPeerPlatformWindows, kPeerPlatformMacOS, kPeerPlatformLinux]
-                  .contains(pi.platform))
-                showMyCursor(),
-              Divider(),
-              ...toolbarToggles(),
-              ...mouseSpeed(),
-              ...mobileActions(),
-            ]);
+        menuChildrenGetter: (_) => buildChildren());
   }
 
   mouseSpeed() {

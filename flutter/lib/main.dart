@@ -128,6 +128,15 @@ Future<void> initEnv(String appType) async {
   _registerEventHandler();
   // Update the system theme.
   updateSystemWindowTheme();
+  if (isDesktop &&
+      bind.mainGetLocalOption(key: kOptionNextDeskDefaultsApplied) != 'Y') {
+    if (!bind.mainIsOptionFixed(key: kOptionViewStyle)) {
+      await bind.mainSetUserDefaultOption(
+          key: kOptionViewStyle, value: kRemoteViewStyleAdaptive);
+    }
+    await bind.mainSetLocalOption(
+        key: kOptionNextDeskDefaultsApplied, value: 'Y');
+  }
 }
 
 void runMainApp(bool startService) async {

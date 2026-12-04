@@ -2034,6 +2034,7 @@ class _DisplayState extends State<_Display> {
   Widget build(BuildContext context) {
     final scrollController = ScrollController();
     return ListView(controller: scrollController, children: [
+      remoteToolbar(context),
       viewStyle(context),
       scrollStyle(context),
       imageQuality(context),
@@ -2043,6 +2044,20 @@ class _DisplayState extends State<_Display> {
       if (!isWeb) privacyModeImpl(context),
       other(context),
     ]).marginOnly(bottom: _kListViewBottomMargin);
+  }
+
+  Widget remoteToolbar(BuildContext context) {
+    return _Card(title: 'Remote toolbar', children: [
+      _OptionCheckBox(
+        context,
+        'Docked remote toolbar (TeamViewer style)',
+        kOptionEnableDockedRemoteToolbar,
+        isServer: false,
+        update: (_) {
+          reloadAllWindows();
+        },
+      ),
+    ]);
   }
 
   Widget viewStyle(BuildContext context) {

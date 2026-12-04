@@ -833,5 +833,14 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Modo do teclado"),
         ("Enable Unicode input", "Habilitar entrada Unicode"),
         ("unicode-input-tip", "Captura texto Unicode enviado por ferramentas como o KeePassXC Auto-Type. Requer a fonte de entrada 1."),
+        ("Actions", "Ações"),
+        ("View", "Ver"),
+        ("Communicate", "Comunicar"),
+        ("Files & extras", "Arquivos & extras"),
+        ("End session", "Encerrar sessão"),
+        ("Expand toolbar", "Expandir barra de ferramentas"),
+        ("Keyboard and mouse", "Teclado e mouse"),
+        ("Docked remote toolbar (TeamViewer style)", "Barra de conexão fixa (estilo TeamViewer)"),
+        ("Remote toolbar", "Barra de ferramentas remota"),
     ].iter().cloned().collect();
 }

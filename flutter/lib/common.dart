@@ -3060,19 +3060,22 @@ int versionCmp(String v1, String v2) {
   return bind.versionToNumber(v: v1) - bind.versionToNumber(v: v2);
 }
 
+String _connectionBrandName(String name) => name == "RustDesk" ? "NextDesk" : name;
+
 String getWindowName({WindowType? overrideType}) {
   final name = bind.mainGetAppNameSync();
+  final connBrand = _connectionBrandName(name);
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
     case WindowType.FileTransfer:
-      return "File Transfer - $name";
+      return "File Transfer - $connBrand";
     case WindowType.ViewCamera:
-      return "View Camera - $name";
+      return "View Camera - $connBrand";
     case WindowType.PortForward:
-      return "Port Forward - $name";
+      return "Port Forward - $connBrand";
     case WindowType.RemoteDesktop:
-      return "Remote Desktop - $name";
+      return "Remote Desktop - $connBrand";
     default:
       break;
   }

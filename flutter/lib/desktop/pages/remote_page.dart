@@ -731,70 +731,109 @@ class _RemotePageState extends State<RemotePage>
           setRemoteState: setState,
         );
 
-    bodyWidget() {
+    final useDockedToolbar =
+        mainGetLocalBoolOptionSync(kOptionEnableDockedRemoteToolbar);
+
+    Widget remoteCanvas() {
+      return Container(
+          color: kColorCanvas,
+          child: RawKeyFocusScope(
+              focusNode: _rawKeyFocusNode,
+              onFocusChange: (bool imageFocused) {
+                debugPrint(
+                    "onFocusChange(window active:${!_isWindowBlur}) $imageFocused");
+                // See [onWindowBlur].
+                if (isWindows) {
+                  if (_isWindowBlur) {
+                    imageFocused = false;
+                    Future.delayed(Duration.zero, () {
+                      _rawKeyFocusNode.unfocus();
+                    });
+                  }
+                  if (imageFocused) {
+                    _ffi.inputModel.enterOrLeave(true);
+                  } else {
+                    _ffi.inputModel.enterOrLeave(false);
+                  }
+                } else if (isMacOS) {
+                  _onMacOSFocusChange();
+                }
+              },
+              inputModel: _ffi.inputModel,
+              child: getBodyForDesktop(context)));
+    }
+
+    Widget statusOverlays({required bool docked}) {
       return Stack(
         children: [
-          Container(
-              color: kColorCanvas,
-              child: RawKeyFocusScope(
-                  focusNode: _rawKeyFocusNode,
-                  onFocusChange: (bool imageFocused) {
-                    debugPrint(
-                        "onFocusChange(window active:${!_isWindowBlur}) $imageFocused");
-                    // See [onWindowBlur].
-                    if (isWindows) {
-                      if (_isWindowBlur) {
-                        imageFocused = false;
-                        Future.delayed(Duration.zero, () {
-                          _rawKeyFocusNode.unfocus();
-                        });
-                      }
-                      if (imageFocused) {
-                        _ffi.inputModel.enterOrLeave(true);
-                      } else {
-                        _ffi.inputModel.enterOrLeave(false);
-                      }
-                    } else if (isMacOS) {
-                      _onMacOSFocusChange();
-                    }
-                  },
-                  inputModel: _ffi.inputModel,
-                  child: getBodyForDesktop(context))),
-          Stack(
-            children: [
-              _ffi.ffiModel.pi.isSet.isTrue &&
-                      _ffi.ffiModel.waitForFirstImage.isTrue
-                  ? emptyOverlay()
-                  : () {
-                      if (!_ffi.ffiModel.isPeerAndroid) {
-                        return Offstage();
-                      } else {
-                        return Obx(() => Offstage(
-                              offstage: _ffi.dialogManager
-                                  .mobileActionsOverlayVisible.isFalse,
-                              child: Overlay(initialEntries: [
-                                makeMobileActionsOverlayEntry(
-                                  () => _ffi.dialogManager
-                                      .setMobileActionsOverlayVisible(false),
-                                  ffi: _ffi,
-                                )
-                              ]),
-                            ));
-                      }
-                    }(),
-              // Use Overlay to enable rebuild every time on menu button click.
-              // Hide toolbar when relative mouse mode is active to prevent
-              // cursor from escaping to toolbar area.
-              Obx(() => _ffi.inputModel.relativeMouseMode.value
-                  ? const Offstage()
+          _ffi.ffiModel.pi.isSet.isTrue &&
+                  _ffi.ffiModel.waitForFirstImage.isTrue
+              ? emptyOverlay()
+              : () {
+                  if (!_ffi.ffiModel.isPeerAndroid) {
+                    return Offstage();
+                  } else {
+                    return Obx(() => Offstage(
+                          offstage: _ffi.dialogManager
+                              .mobileActionsOverlayVisible.isFalse,
+                          child: Overlay(initialEntries: [
+                            makeMobileActionsOverlayEntry(
+                              () => _ffi.dialogManager
+                                  .setMobileActionsOverlayVisible(false),
+                              ffi: _ffi,
+                            )
+                          ]),
+                        ));
+                  }
+                }(),
+          // Use Overlay to enable rebuild every time on menu button click.
+          // Hide toolbar when relative mouse mode is active to prevent
+          // cursor from escaping to toolbar area.
+          Obx(() => _ffi.inputModel.relativeMouseMode.value
+              ? const Offstage()
+              : docked
+                  ? TeamViewerCollapsedToolbarHandle(
+                      id: widget.id,
+                      ffi: _ffi,
+                      state: widget.toolbarState,
+                    )
                   : _ffi.ffiModel.pi.isSet.isTrue
                       ? Overlay(initialEntries: [
                           OverlayEntry(builder: remoteToolbar)
                         ])
                       : remoteToolbar(context)),
-              _ffi.ffiModel.pi.isSet.isFalse ? emptyOverlay() : Offstage(),
-            ],
-          ),
+          _ffi.ffiModel.pi.isSet.isFalse ? emptyOverlay() : Offstage(),
+        ],
+      );
+    }
+
+    bodyWidget() {
+      if (useDockedToolbar) {
+        return Column(
+          children: [
+            Obx(() => _ffi.inputModel.relativeMouseMode.value
+                ? const Offstage()
+                : TeamViewerToolbar(
+                    id: widget.id,
+                    ffi: _ffi,
+                    state: widget.toolbarState,
+                    setRemoteState: setState,
+                  )),
+            Expanded(
+              child: Stack(
+                children: [
+                  remoteCanvas(),
+                  statusOverlays(docked: true),
+                ],
+              ),
+            ),
+          ],
+        );
+      }
+      return Stack(
+        children: [
+          remoteCanvas(),
+          statusOverlays(docked: false),
         ],
       );
     }
